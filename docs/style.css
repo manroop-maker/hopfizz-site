@@ -21,3 +21,7 @@ main.wide{max-width:1040px}
 .card p{margin:0}
 .game img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-bottom:3px solid var(--ink)}
 @media (min-width:720px){.wide-card{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center}.wide-card img{border-bottom:0;border-right:3px solid var(--ink)}.wide-card .about{padding:18px 24px}}
+.chip.live{background:var(--fizz);color:#fff;border-color:var(--ink)}
+.play{display:inline-block;margin-top:14px;font-size:19px;font-weight:900;text-decoration:none;color:#fff;background:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--fizz);padding:10px 20px}
+.play:hover,.play:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--fizz)}
+.play:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--fizz)}
