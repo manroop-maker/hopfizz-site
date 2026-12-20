@@ -19,3 +19,5 @@ main.wide{max-width:1040px}
 .chip.soon{background:var(--ink);color:#fff}
 @media (min-width:720px){.shelf{grid-template-columns:1fr 1fr;gap:26px}}
 .card p{margin:0}
+.game img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-bottom:3px solid var(--ink)}
+@media (min-width:720px){.wide-card{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center}.wide-card img{border-bottom:0;border-right:3px solid var(--ink)}.wide-card .about{padding:18px 24px}}
