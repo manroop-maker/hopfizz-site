@@ -5,7 +5,17 @@ main{max-width:720px;margin:0 auto;padding:40px 22px 60px}
 .tag{font-size:24px;font-weight:800;margin:6px 0 28px}
 .card{border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:18px 20px;margin:0 0 18px;background:#fff}
 .card h2{margin:0 0 6px;font-size:22px;font-weight:900}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px;margin:0 0 22px;padding:0;list-style:none}
-.games li{border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:14px;font-weight:900;font-size:18px}
 a{color:var(--ink);font-weight:800}footer{color:var(--muted);font-size:14px;margin-top:30px}
 h1{font-size:34px;font-weight:900;margin:0 0 4px}h2{font-size:22px;font-weight:900;margin:26px 0 6px}
+main.wide{max-width:1040px}
+.intro p{margin:0;font-size:19px;font-weight:600}
+.shelf{display:grid;grid-template-columns:1fr;gap:22px;margin:24px 0 26px;padding:0;list-style:none}
+.game{border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:#fff;overflow:hidden}
+.game video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eee;border-bottom:3px solid var(--ink)}
+.game .about{padding:14px 18px 18px}
+.game h2{margin:0 0 6px;font-size:24px;font-weight:900;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.game p{margin:0;font-size:17px}
+.chip{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;border:2px solid var(--ink);padding:2px 8px;border-radius:99px;background:#fff}
+.chip.soon{background:var(--ink);color:#fff}
+@media (min-width:720px){.shelf{grid-template-columns:1fr 1fr;gap:26px}}
+.card p{margin:0}
