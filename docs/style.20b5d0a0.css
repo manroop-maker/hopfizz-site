@@ -1,0 +1,227 @@
+/* Hop Fizz. Three colours: black #101010, white, yellow #FFC83A. No web fonts. */
+*{box-sizing:border-box;margin:0}
+html{background:#fff;-webkit-text-size-adjust:100%}
+body{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito",system-ui,sans-serif;font-weight:800;color:#101010;background:#fff}
+button{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:4px solid #101010;outline-offset:4px;box-shadow:0 0 0 4px #fff}
+
+/* ---------- the toy box ---------- */
+.stage{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#fff;user-select:none;-webkit-user-select:none}
+.stage{margin:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}   /* clear of the notch on a phone on its side */
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(10px + env(safe-area-inset-bottom));background:#101010}
+.no-js .stage{height:auto;min-height:0}
+.no-js .stage::after,.no-js .hint{display:none}
+
+.head{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(3vh + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.head>*{pointer-events:auto}
+.hop{width:min(84vw,52vh,560px);border:0;background:none;padding:0;cursor:pointer;border-radius:30px;-webkit-tap-highlight-color:transparent;display:block}
+.hop img{display:block;width:100%;height:auto;pointer-events:none}
+.hop.go img{animation:hophop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hophop{0%{transform:none}30%{transform:translateY(16px) scale(1.06,.86)}60%{transform:translateY(-26px) scale(.95,1.08) rotate(-3deg)}100%{transform:none}}
+.hint{font-size:clamp(16px,4.4vw,21px);background:#101010;color:#fff;border-radius:999px;padding:7px 18px;margin-top:-10px;pointer-events:none;text-align:center}
+.hint.score{display:inline-flex;align-items:center;gap:.45em;background:#FFC83A;color:#101010;border:3px solid #101010;font-size:clamp(19px,5.2vw,25px);padding:0 20px 0 15px;box-shadow:3px 4px 0 #101010}
+.hint.score b{font-size:1.9em;font-weight:900;line-height:1.05}
+.hint.score.best{background:#101010;color:#FFC83A}
+.hint.score.miss{background:#fff}
+.hint.pop{animation:pop .38s cubic-bezier(.3,1.7,.5,1)}
+.hint.miss.pop{animation:shake .4s}
+@keyframes pop{0%{transform:scale(1.5) rotate(-4deg)}100%{transform:none}}
+@keyframes shake{20%{transform:translateX(-9px)}50%{transform:translateX(8px)}80%{transform:translateX(-4px)}}
+
+/* a phone on its side: logo and words in the corner, the hoop beside them, the balls below */
+@media (max-height:499px) and (min-aspect-ratio:1/1){
+  .stage{min-height:300px}
+  .head{width:max-content;align-items:flex-start;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 0 0 14px}
+  .hop{width:150px}
+  .hint{font-size:16px;margin-top:0;padding:5px 14px}
+  .hint.score{font-size:17px}
+}
+
+/* the base of the box: only there when the games come in more than one lot, or there are enough to search */
+.base{position:absolute;z-index:5;left:0;right:0;bottom:0;height:calc(60px + env(safe-area-inset-bottom));background:#101010;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px env(safe-area-inset-bottom) 8px}
+.stage.has-base::after{display:none}
+.lots{display:flex;align-items:center;gap:10px;color:#fff;font-size:17px}
+.lot{min-width:3.6em;text-align:center}
+.tool{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 18px;border-radius:999px;border:0;background:#fff;color:#101010;font-size:17px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tool.sq{width:46px;padding:0}
+.tool:active{transform:scale(.94)}
+.tool:disabled{opacity:.38;cursor:default}
+.tool svg{width:20px;height:20px;flex:0 0 auto}
+.base .find{margin-left:auto}
+.base :focus-visible{outline:4px solid #FFC83A;outline-offset:3px;box-shadow:none}
+
+/* the hoop: only shown once someone has thrown a ball */
+.hoop{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .2s;will-change:transform}
+.hoop.rear{z-index:1}
+.hoop.front{z-index:4}
+.hoop svg{display:block;overflow:visible;transform-origin:50% 22px}
+.stage.hooped .hoop{opacity:1}
+.stage.hooped .hoop.front svg{animation:hoopin .5s cubic-bezier(.3,1.7,.5,1)}
+.hoop.front.hit svg{animation:rimhit .32s ease-out}
+@keyframes hoopin{0%{transform:scale(.2)}100%{transform:none}}
+@keyframes rimhit{0%{transform:scale(1.09,1.16)}100%{transform:none}}
+.hoop .best{position:absolute;transform:translateX(-50%);white-space:nowrap;background:#101010;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;line-height:1.3}
+.sparks{position:absolute;z-index:6;width:0;height:0;pointer-events:none}
+.sparks i{position:absolute;left:-4px;top:0;width:8px;height:calc(var(--len)*.3);border-radius:4px;background:#101010;transform-origin:50% 0;animation:spark .62s cubic-bezier(.2,.7,.3,1) forwards}
+.sparks i.y{background:#FFC83A;box-shadow:0 0 0 2px #101010}
+@keyframes spark{0%{transform:rotate(var(--a)) translateY(calc(var(--len)*.25)) scaleY(.2);opacity:1}70%{opacity:1}100%{transform:rotate(var(--a)) translateY(var(--len)) scaleY(1);opacity:0}}
+
+.ball{position:absolute;z-index:2;left:0;top:0;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;border:0;padding:0;background:none;cursor:grab;touch-action:none;will-change:transform;-webkit-tap-highlight-color:transparent}
+.ball:active{cursor:grabbing}
+.ball .pic{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:calc(var(--d)*.04) solid #fff;box-shadow:0 0 0 calc(var(--d)*.028) #101010,calc(var(--d)*.04) calc(var(--d)*.055) 0 calc(var(--d)*.028) #101010;background:#101010;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.ball.held .pic{transform:scale(1.08)}
+.ball.nope .pic{animation:nope .4s}
+@keyframes nope{25%{transform:rotate(-9deg)}60%{transform:rotate(8deg)}}
+.ball img,.ball video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ball video{opacity:0;transition:opacity .3s}
+.ball video.on{opacity:1}
+.ball .name{position:absolute;left:50%;bottom:1%;transform:translateX(-50%) rotate(-4deg);isolation:isolate;font-size:var(--f);line-height:.9;font-weight:900;color:#fff;white-space:nowrap;text-align:center;pointer-events:none}
+.ball.soon .pic{background:#FFC83A}
+.ball.soon .name{bottom:auto;top:50%;transform:translate(-50%,-58%) rotate(-4deg)}
+.ball.soon small{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);white-space:nowrap;font-size:calc(var(--d)*.105);font-weight:800;color:#101010;pointer-events:none}
+.ball.about .pic{background:#FFC83A}
+.ball.about .name{bottom:-4%}
+.ball.more .pic{background:#101010;border-color:#FFC83A;animation:beckon 1.800s ease-in-out infinite}
+.ball.more .big{position:absolute;left:0;right:0;top:19%;text-align:center;font-size:calc(var(--d)*.36);line-height:1;font-weight:900;color:#FFC83A;pointer-events:none}
+.ball.more .big svg{width:1.1em;height:1.1em;display:block;margin:0 auto}
+.ball.more .sub{position:absolute;left:0;right:0;top:61%;text-align:center;font-size:calc(var(--d)*.125);font-weight:800;color:#fff;pointer-events:none}
+.ball.more .marks{position:absolute;right:-12%;top:-15%;width:38%;height:38%;pointer-events:none;animation:twinkle 1.800s ease-in-out infinite}
+@keyframes beckon{0%,60%,100%{transform:none}75%{transform:scale(1.09)}88%{transform:scale(.97)}}
+@keyframes twinkle{0%,55%,100%{transform:none;opacity:1}75%{transform:scale(1.3) rotate(8deg)}}
+.ball.gone{visibility:hidden}
+.ball:focus-visible{outline:0;box-shadow:none}
+.ball:focus-visible .pic{box-shadow:0 0 0 calc(var(--d)*.028) #101010,0 0 0 calc(var(--d)*.028 + 6px) #FFC83A,0 0 0 calc(var(--d)*.028 + 11px) #101010}
+
+/* game names: white word, yellow word, thick black edge, like the logo */
+.name b{position:relative;display:block;font-weight:900}
+.name b+b{color:#FFC83A}
+.name b::before{content:attr(data-t);position:absolute;left:0;right:0;top:0;z-index:-1;color:#101010;text-shadow:.160em 0 0 #101010,.152em .049em 0 #101010,.129em .094em 0 #101010,.094em .129em 0 #101010,.049em .152em 0 #101010,0 .160em 0 #101010,-.049em .152em 0 #101010,-.094em .129em 0 #101010,-.129em .094em 0 #101010,-.152em .049em 0 #101010,-.160em 0 0 #101010,-.152em -.049em 0 #101010,-.129em -.094em 0 #101010,-.094em -.129em 0 #101010,-.049em -.152em 0 #101010,0 -.160em 0 #101010,.049em -.152em 0 #101010,.094em -.129em 0 #101010,.129em -.094em 0 #101010,.152em -.049em 0 #101010,.230em .090em 0 #101010,.222em .139em 0 #101010,.199em .184em 0 #101010,.164em .219em 0 #101010,.119em .242em 0 #101010,.070em .250em 0 #101010,.021em .242em 0 #101010,-.024em .219em 0 #101010,.199em -.004em 0 #101010,.195em .045em 0 #101010}
+
+/* ---------- find a game ---------- */
+.finder{position:fixed;z-index:30;inset:0;background:rgba(16,16,16,.55);display:flex;justify-content:center;align-items:flex-start;padding:calc(12px + env(safe-area-inset-top)) 12px 12px}
+.finder .box{width:min(100%,460px);max-height:100%;display:flex;flex-direction:column;background:#fff;border:4px solid #101010;border-radius:26px;box-shadow:6px 8px 0 #101010;overflow:hidden}
+.finder .row{display:flex;gap:8px;padding:12px;border-bottom:3px solid #101010}
+.finder input{flex:1;min-width:0;height:50px;border:3px solid #101010;border-radius:999px;padding:0 18px;font:inherit;font-size:19px;color:#101010;background:#fff}
+.finder input:focus-visible{outline:4px solid #FFC83A;outline-offset:1px;box-shadow:none}
+.finder .x{width:50px;height:50px;border-radius:50%;border:3px solid #101010;background:#fff;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
+.finder ul{list-style:none;padding:6px;overflow:auto;overscroll-behavior:contain}
+.finder li button{width:100%;min-height:48px;text-align:left;border:0;background:none;border-radius:14px;padding:6px 14px;font-size:20px;font-weight:800;cursor:pointer}
+.finder li button:hover,.finder li button:focus-visible{background:#FFC83A;outline:0;box-shadow:none}
+.finder .none{padding:14px 18px;font-size:18px}
+
+/* ---------- the reel: one game fills the screen ---------- */
+.reel{position:fixed;z-index:20;inset:0;overflow:hidden;color:#fff}
+.scroller{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:#101010}
+.scroller::-webkit-scrollbar{display:none}
+.g{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:var(--bg,#101010);display:flex;flex-direction:column}
+.g .pic{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
+.g .screen{position:absolute;inset:0;overflow:hidden}
+.g .screen img,.g .screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--px,50%) 50%}
+.g .pic .fill{display:none;position:absolute;inset:0;width:100%;height:100%}
+.g video{opacity:0;transition:opacity .3s}
+.g video.on{opacity:1}
+.g .band{flex:0 0 auto;background:#101010;padding:20px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;position:relative;z-index:2}
+.g .name{isolation:isolate;font-size:min(13.5vw,calc(84vw/(var(--len)*.6)),64px);line-height:.92;font-weight:900;color:#fff;transform:rotate(-2deg);transform-origin:left center}
+.g .name b{width:max-content}
+.g .name b::before{right:auto}
+.play{display:flex;align-items:center;justify-content:center;gap:.5em;min-height:70px;padding:0 40px;border-radius:999px;background:#FFC83A;color:#101010;font-size:32px;font-weight:900;text-decoration:none;border:5px solid #101010;box-shadow:0 0 0 4px #fff;transition:transform .12s}
+.play svg{width:.8em;height:.8em}
+.play:hover{transform:rotate(-1.500deg) scale(1.03)}
+.play:active{transform:scale(.97)}
+.play.notyet{background:#fff;font-size:22px;cursor:default}
+.reel :focus-visible{outline:4px solid #fff;outline-offset:4px;box-shadow:0 0 0 12px #101010}
+.reel .play:focus-visible{outline:5px solid #fff;outline-offset:8px;box-shadow:0 0 0 4px #fff,0 0 0 8px #101010,0 0 0 17px #101010}
+
+/* upright phone, wide games: the whole clip, with the game's own colours above and below */
+.g.whole .pic .fill{display:block}
+.g.whole .screen{inset:auto 14px auto 14px;top:50%;aspect-ratio:16/9;transform:translateY(-50%);border-radius:20px;border:5px solid #fff;box-shadow:0 0 0 4px #101010,7px 9px 0 4px #101010}
+
+.back{position:absolute;z-index:5;left:10px;top:calc(10px + env(safe-area-inset-top));min-height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 18px 0 12px;border-radius:999px;border:3px solid #fff;background:#101010;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+.back svg{width:22px;height:22px}
+.pager{position:absolute;z-index:5;right:10px;top:calc(10px + env(safe-area-inset-top))}
+.pager .steps{display:flex;align-items:center;gap:6px}
+.pager .dots{display:none;flex-direction:column}
+.pager button{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;border-radius:50%}
+.pager .dot i{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #101010;transition:transform .2s,background .2s}
+.pager .dot[aria-current=true] i{background:#FFC83A;transform:scale(1.75)}
+.pager .step{width:48px;height:48px;background:#101010;border:3px solid #fff;color:#fff}
+.pager .step svg{width:22px;height:22px}
+.pager .step:disabled{opacity:.4;cursor:default}
+.pager .count{background:#101010;color:#fff;border-radius:999px;padding:6px 10px;font-size:15px;white-space:nowrap}
+.g.now .name{animation:land .5s cubic-bezier(.3,1.5,.5,1) both}
+.g.now .play{animation:land .5s .07s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes land{0%{transform:translateY(46px) rotate(-2deg);opacity:0}100%{opacity:1}}
+
+@media (max-width:359px){          /* the smallest phones: room for both ends of the top row */
+  .back{font-size:15px;padding:0 12px 0 7px;gap:4px}
+  .pager .steps{gap:3px}
+  .pager .step{width:44px;height:44px}
+  .pager .count{padding:6px 7px;font-size:14px}
+}
+@media (min-aspect-ratio:1/1){
+  /* a laptop or a phone on its side: the clip fills everything, name and Play sit low in the corner */
+  .g .pic{position:absolute;inset:0}
+  .g::after{content:"";position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(to top,rgba(16,16,16,.88),rgba(16,16,16,0));pointer-events:none;z-index:1}
+  .g .band{position:absolute;left:0;bottom:0;background:none;flex-direction:row;align-items:flex-end;gap:34px;padding:0 0 calc(34px + env(safe-area-inset-bottom)) calc(44px + env(safe-area-inset-left))}
+  .g .name{font-size:min(6.4vw,14vh,96px)}
+  .g .name b{display:inline-block;margin-right:.24em}
+  .g.whole .pic .fill{display:none}
+  .g.whole .screen{inset:0;top:0;aspect-ratio:auto;transform:none;border-radius:0;border:0;box-shadow:none}
+  .play{min-height:76px;font-size:36px;padding:0 48px 0 40px;margin-bottom:4px}
+  .back{left:calc(22px + env(safe-area-inset-left));top:20px}
+  .pager{right:calc(14px + env(safe-area-inset-right));top:50%;transform:translateY(-50%)}
+  .pager .steps{flex-direction:column}
+  .pager.few .steps{display:none}
+  .pager.few .dots{display:flex}
+}
+
+@media (max-height:499px) and (min-aspect-ratio:1/1){          /* a phone on its side: the longest name and Play must both clear the arrows */
+  .g .name{font-size:min(5.2vw,14vh)}
+  .g .band{gap:22px;padding-left:calc(24px + env(safe-area-inset-left))}
+  .play{min-height:60px;font-size:28px;padding:0 32px 0 26px}
+}
+
+/* the round window a ball grows through on its way to filling the screen */
+.portal{position:fixed;z-index:25;inset:0;overflow:hidden;pointer-events:none}
+.portal .lens{position:absolute;border-radius:50%;overflow:hidden;will-change:transform;transform-origin:50% 50%}
+.portal .inner{position:absolute;background:#101010;will-change:transform;transform-origin:0 0}
+.portal .inner::before{content:"";position:absolute;inset:-150%;background:var(--edge,#101010)}
+.portal .pfill,.portal .at,.portal .pband{position:absolute}
+.portal .pband{background:#101010}
+.portal .at img,.portal .at video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+
+/* ---------- below the box: every game as a plain link, what we stand for, contact ---------- */
+.below{background:#fff;padding:44px calc(20px + env(safe-area-inset-right)) 20px calc(20px + env(safe-area-inset-left));max-width:900px;margin:0 auto}
+.below h2{font-size:clamp(28px,6vw,40px);font-weight:900;line-height:1.05;margin:0 0 16px}
+.below section{margin-bottom:54px}
+#games{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+#games a,#games li[data-soon]{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:999px;border:3px solid #101010;font-size:18px;text-decoration:none;background:#fff}
+#games a:hover{background:#FFC83A}
+#games li[data-soon]{border-style:dashed;gap:.4em}
+#games small{font-size:15px;font-weight:700}
+.values{list-style:none;padding:0;display:grid;gap:22px}
+.values b{display:block;font-size:clamp(23px,5vw,30px);font-weight:900;line-height:1.1}
+.values span{display:block;font-size:clamp(17px,4vw,20px);font-weight:700;line-height:1.4;margin-top:4px;max-width:34em}
+.values a,.prose a{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+.small{font-size:16px;font-weight:700;display:flex;gap:8px 22px;flex-wrap:wrap;padding:18px 0 calc(30px + env(safe-area-inset-bottom));border-top:4px solid #101010}
+.small a{display:inline-flex;align-items:center;min-height:44px}
+
+/* ---------- privacy page ---------- */
+.prose{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 60px calc(20px + env(safe-area-inset-left));font-weight:600}
+.prose .home{display:inline-block;margin-left:-10px;border-radius:24px}
+.prose .home img{display:block;width:min(64vw,270px);height:auto}
+.prose h1{font-size:clamp(40px,9vw,60px);font-weight:900;margin:14px 0 6px}
+.prose h2{font-size:clamp(23px,5vw,29px);font-weight:900;margin:34px 0 8px}
+.prose p{font-size:clamp(17px,4vw,19px);line-height:1.5;margin:0 0 14px}
+
+@media (prefers-reduced-motion:reduce){
+  .hop.go img,.g.now .name,.g.now .play,.ball.nope .pic,.ball.more .pic,.ball.more .marks,.hint.pop{animation:none}
+  .ball .pic,.ball video,.g video,.play,.pager .dot i{transition:none}
+  .ball{touch-action:manipulation;cursor:pointer}
+}
+
+/* ---------- page not found ---------- */
+.lost .play{display:inline-flex;min-height:64px;padding:0 32px;font-size:24px;text-decoration:none;box-shadow:4px 5px 0 #101010;margin-top:12px}
