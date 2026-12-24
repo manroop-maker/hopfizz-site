@@ -31,7 +31,7 @@
       name: name, lines: lines, len: Math.max.apply(null, lines.map(function (s) { return s.length; })),
       href: href, slug: a ? href.replace(/\/+$/, '').split(/[\/#]/).pop() : '',
       clip: d.clip || '', focus: (d.focus ? +d.focus : 50) / 100, whole: d.phone === 'whole', bg: d.bg || '#101010',
-      soon: li.hasAttribute('data-soon'), waiting: 'waiting' in d
+      inside: d['in'] ? d['in'].split('|') : [], soon: li.hasAttribute('data-soon'), waiting: 'waiting' in d
     };
   });
   var games = all.filter(function (g) { return !g.soon && g.slug; });      /* the ones you can open */
@@ -578,16 +578,18 @@
   doc.body.appendChild(finder);
   var fin = finder.querySelector('input'), ful = finder.querySelector('ul');
   function listGames() {
-    var q = fin.value.trim().toLowerCase(), hits = games.filter(function (g) { return g.name.toLowerCase().indexOf(q) > -1; });
+    var q = fin.value.trim().toLowerCase(), hits = [];
+    /* a pack is found by its own name, and by the name of any game inside it */
+    games.forEach(function (g) { if (g.name.toLowerCase().indexOf(q) > -1) hits.push({ g: g, t: g.name }); else g.inside.forEach(function (n) { if (n.toLowerCase().indexOf(q) > -1) hits.push({ g: g, t: n + ', in ' + g.name }); }); });
     ful.innerHTML = hits.length ? '' : '<li class="none">No game called that.</li>';
-    hits.forEach(function (g) { var li = el('li'), b = el('button', '', esc(g.name)); b.type = 'button'; b.onclick = function () { pick(g); }; li.appendChild(b); ful.appendChild(li); });
+    hits.forEach(function (h) { var li = el('li'), b = el('button', '', esc(h.t)); b.type = 'button'; b.onclick = function () { pick(h.g); }; li.appendChild(b); ful.appendChild(li); });
     return hits;
   }
   function pick(g) { closeFinder(); if (pageOf(g) !== page) showPage(pageOf(g), true); openGame(g, 'ball'); }
   function closeFinder() { if (finder.hidden) return; finder.hidden = true; stage.inert = reelOpen; }
   findBtn.addEventListener('click', function () { finder.hidden = false; stage.inert = true; fin.value = ''; listGames(); fin.focus(); });
   fin.addEventListener('input', listGames);
-  fin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var h = listGames(); if (h.length) pick(h[0]); } });
+  fin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var h = listGames(); if (h.length) pick(h[0].g); } });
   finder.querySelector('.x').addEventListener('click', function () { closeFinder(); findBtn.focus(); });
   finder.addEventListener('click', function (e) { if (e.target === finder) closeFinder(); });
   finder.addEventListener('keydown', function (e) {
