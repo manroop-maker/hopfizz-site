@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="6 quick, silly games stuck to one fridge: Who Emptied the Pool?, Steady, Karen!, Last Conker Standing, Creaky Bridge, Conga Ring and Swing Song. Pick one while you wait.">
+<title>While the Kettle's On · Hop Fizz</title>
+<link rel="canonical" href="https://hopfizz.com/play/while-the-kettles-on/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hop Fizz">
+<meta property="og:title" content="While the Kettle's On">
+<meta property="og:description" content="6 quick, silly games stuck to one fridge: Who Emptied the Pool?, Steady, Karen!, Last Conker Standing, Creaky Bridge, Conga Ring and Swing Song. Pick one while you wait.">
+<meta property="og:url" content="https://hopfizz.com/play/while-the-kettles-on/">
+<meta property="og:image" content="https://hopfizz.com/media/kettle.b60b7652.webp">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root { --t: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); --r: var(--safe-area-inset-right, env(safe-area-inset-right, 0px)); --b: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); --l: var(--safe-area-inset-left, env(safe-area-inset-left, 0px)); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2b5a57; color: #fff; font: 800 16px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  canvas { display: block; }
+  #room { position: fixed; left: 0; top: 0; width: 100%; height: 100%; }
+  #live { position: fixed; pointer-events: none; }
+  h1 { position: fixed; margin: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; line-height: 1; letter-spacing: .03em; color: #fff; text-transform: uppercase; pointer-events: none; white-space: nowrap; }
+  h1.two span { white-space: normal; text-align: center; text-wrap: balance; }
+  /* A note stuck on the fridge: what the kettle's saying. */
+  #say { position: fixed; margin: 0; padding: 4px 14px; display: flex; align-items: center; background: #fff3a8; color: #2a2418; border: 2.5px solid #1f2b2a; border-radius: 4px 4px 14px 4px; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); pointer-events: none; line-height: 1.14; }
+  #say span { display: block; width: 100%; text-align: center; text-wrap: balance; }
+  #games { margin: 0; padding: 0; list-style: none; }
+  #games li { position: fixed; transition: opacity .25s; }
+  /* Each game is a snap stuck on the fridge with a magnet. */
+  .game { position: absolute; inset: 0; margin: 0; padding: 0; border: 2.5px solid #1f2b2a; border-radius: 7px; background: var(--c); color: var(--ink, #fff); font: inherit; text-align: center; cursor: pointer; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .28), 0 5px 0 rgba(20, 50, 48, .32), 0 10px 14px rgba(20, 50, 48, .25); transform: rotate(var(--tilt, 0deg)); transition: transform .16s; }
+  .game::after { content: ""; position: absolute; left: calc(50% - 9px); top: -8px; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #1f2b2a; background: radial-gradient(circle at 35% 30%, #fff 0 14%, var(--m, #e5383b) 18%); }
+  .art { position: absolute; left: 9px; right: 9px; top: 9px; width: calc(100% - 18px); height: var(--p, 58%); border-radius: 6px; }
+  .words { position: absolute; left: 10px; right: 10px; bottom: 7px; top: calc(var(--p, 58%) + 12px); display: flex; align-items: center; font-size: var(--f, 14px); }
+  .fit { display: block; width: 100%; }
+  .snug { --p: 42%; }
+  .wide .art { width: 46%; right: auto; height: calc(100% - 18px); } .wide .words { left: calc(46% + 22px); top: 7px; right: 12px; text-align: left; } .wide.snug .art { width: 38%; } .wide.snug .words { left: calc(38% + 20px); }
+  .game b, .game i { display: block; font-style: normal; }
+  .game b { font-size: 1.35em; font-weight: 900; line-height: 1.04; text-wrap: balance; }
+  .game i { font-weight: 700; margin-top: .25em; line-height: 1.16; text-wrap: balance; }
+  .game em { display: inline-block; margin-top: .4em; padding: .2em .55em; border-radius: 4px; background: #fffdf4; color: #1f2b2a; font-style: normal; font-weight: 800; font-size: max(.8em, 11px); line-height: 1.1; white-space: nowrap; }
+  .game.brief i { display: none; }
+  .last { position: absolute; left: -5px; top: 14px; padding: .34em .7em; background: #ffe14d; color: #1f2b2a; font-size: 13px; transform: rotate(-5deg); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+  .g-flop { --c: #1c77b8; --m: #ffc62e; --tilt: -.7deg; } .g-maureen { --c: #ffd84a; --ink: #2f2205; --m: #e5383b; --tilt: .8deg; } .g-conkers { --c: #7a4526; --m: #5fbf77; --tilt: -.5deg; }
+  .g-bridge { --c: #6a58b8; --m: #ff9d2e; --tilt: .6deg; } .g-conga { --c: #d9377e; --m: #ffe14d; --tilt: -.8deg; } .g-swings { --c: #14807a; --m: #ff7ab0; --tilt: .7deg; }
+  .wide.game::after { left: calc(23% - 9px); } .wide .last { top: auto; bottom: 5px; }
+  .tall .brief .last { top: -9px; } .tall .game:has(.last)::after { display: none; }
+  .side { display: none; font-weight: 700; font-size: max(.82em, 11px); line-height: 1.1; }
+  .tall .side { display: block; margin-top: .4em; } .tall .side::before { content: ""; display: inline-block; width: 1.25em; height: .75em; margin-right: .4em; border: 2px solid currentColor; border-radius: 3px; vertical-align: -.06em; }
+  .tall .brief .side span { display: none; } .tall .snug { --p: 36%; } .tall .snug:has(.side) { --p: 33%; } @media (max-height: 540px) { .tall .snug, .tall .snug:has(.side) { --p: 28%; } } .tall .brief .side { margin-top: .25em; }
+  .game.hot { transform: translateY(-3px) rotate(calc(var(--tilt) * -2)); }
+  .game:hover, .game:focus-visible { transform: translateY(-5px); z-index: 2; }
+  .game:focus-visible, .round:focus-visible { outline: 4px solid #ffe14d; outline-offset: 2px; }
+  .game:active { transform: scale(.975); }
+  .round { position: fixed; top: calc(var(--t) + 8px); width: 46px; height: 46px; padding: 0; border-radius: 50%; border: 2.5px solid #1f2b2a; background: #fff; color: #1f2b2a; cursor: pointer; display: grid; place-items: center; text-decoration: none; z-index: 3; }
+  .round svg { width: 24px; height: 24px; display: block; }
+  #sound { right: calc(var(--r) + 10px); } #more { left: calc(var(--l) + 10px); }
+  #foot { position: fixed; left: 0; right: 0; bottom: calc(var(--b) + 4px); margin: 0; text-align: center; font-size: 12px; font-weight: 700; color: #2b4a48; pointer-events: none; }
+  /* The one that's picked comes off the fridge. */
+  #games li.gone { opacity: .25; } #games li.gone.picked { opacity: 1; z-index: 4; } li.picked .game { animation: hop .5s ease-out forwards; } @keyframes hop { 0% { transform: none; } 35% { transform: translateY(-18px) scale(1.04); } 65% { transform: translateY(0) scale(1); } 100% { transform: translateY(-10px) scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .game, #games li { transition: none; } li.picked .game { animation: none; } .game.hot { outline: 4px solid #ffe14d; } }
+</style>
+</head>
+<body data-last="Play again">
+<canvas id="room" aria-hidden="true"></canvas>
+<canvas id="live" aria-hidden="true"></canvas>
+<h1><span>While the Kettle's On</span></h1>
+<p id="say" role="status"><span></span></p>
+<ul id="games"></ul>
+<a id="more" class="round" href="https://hopfizz.com/" target="_blank" rel="noopener" aria-label="More games" title="More games"><svg viewBox="0 0 26 26" fill="currentColor"><rect x="1" y="1" width="10.5" height="10.5" rx="2.5"/><rect x="14.5" y="1" width="10.5" height="10.5" rx="2.5"/><rect x="1" y="14.5" width="10.5" height="10.5" rx="2.5"/><rect x="14.5" y="14.5" width="10.5" height="10.5" rx="2.5"/></svg></a>
+<button id="sound" class="round" type="button"></button>
+<p id="foot">Hop Fizz · hello@hopfizz.com</p>
+<script src="/play/play.1a199851.js"></script>
+<script src="front.js"></script>
+</body>
+</html>

@@ -31,7 +31,7 @@
       name: name, lines: lines, len: Math.max.apply(null, lines.map(function (s) { return s.length; })),
       href: href, slug: a ? href.replace(/\/+$/, '').split(/[\/#]/).pop() : '',
       clip: d.clip || '', focus: (d.focus ? +d.focus : 50) / 100, whole: d.phone === 'whole', bg: d.bg || '#101010',
-      inside: d['in'] ? d['in'].split('|') : [], soon: li.hasAttribute('data-soon'), waiting: 'waiting' in d
+      was: d.was || '', inside: d['in'] ? d['in'].split('|') : [], soon: li.hasAttribute('data-soon'), waiting: 'waiting' in d
     };
   });
   var games = all.filter(function (g) { return !g.soon && g.slug; });      /* the ones you can open */
@@ -550,7 +550,7 @@
   function leave() { if (!reelOpen) return; if (pushed) { pushed = false; history.back(); } else { setHash('', true); closeReel(); } }
   function sync(how) {
     var slug = decodeURIComponent(location.hash.slice(1)), g = null;
-    games.forEach(function (x) { if (x.slug === slug) g = x; });
+    games.forEach(function (x) { if (x.slug === slug || (slug && x.was === slug)) g = x; });
     if (g) { if (!reelOpen) openGame(g, how || 'pop'); else if (g.i !== cur) go(g.i); }
     else if (reelOpen) { pushed = false; closeReel(); }
   }
@@ -620,7 +620,7 @@
 
   plan();
   var startSlug = decodeURIComponent(location.hash.slice(1)), startGame = null;
-  games.forEach(function (g) { if (g.slug === startSlug) startGame = g; });
+  games.forEach(function (g) { if (g.slug === startSlug || (startSlug && g.was === startSlug)) startGame = g; });
   if (startGame) page = pageOf(startGame);
   plan(); balls = fill(page);
   if (still || startGame) settle(); else wake();
