@@ -79,6 +79,7 @@ a{color:inherit}
 .ball video{opacity:0;transition:opacity .3s}
 .ball video.on{opacity:1}
 .ball .name{position:absolute;left:50%;bottom:1%;transform:translateX(-50%) rotate(-4deg);isolation:isolate;font-size:var(--f);line-height:.9;font-weight:900;color:#fff;white-space:nowrap;text-align:center;pointer-events:none}
+.ball .fresh{position:absolute;left:50%;top:9%;transform:translateX(-50%) rotate(-4deg);background:#FFC83A;color:#101010;border:max(2px,calc(var(--d)*.022)) solid #101010;border-radius:999px;padding:.08em .5em .12em;font-size:max(14px,calc(var(--d)*.135));line-height:1.2;font-weight:900;pointer-events:none}
 .ball.soon .pic{background:#FFC83A}
 .ball.soon .name{bottom:auto;top:50%;transform:translate(-50%,-58%) rotate(-4deg)}
 .ball.soon small{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);white-space:nowrap;font-size:calc(var(--d)*.105);font-weight:800;color:#101010;pointer-events:none}

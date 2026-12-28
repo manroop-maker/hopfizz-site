@@ -22,6 +22,8 @@
     }
     return [w.slice(0, best).join(' '), w.slice(best).join(' ')];
   }
+  /* data-new is the day a game went up. Its New tag goes away by itself after three weeks. */
+  function isNew(day) { var t = day ? Date.parse(day + 'T00:00:00') : NaN, age = Date.now() - t; return age >= 0 && age < 21 * 864e5; }
   var all = [].map.call(list.children, function (li) {
     var a = li.querySelector('a'), d = (a || li).dataset;
     var name = (a ? a.textContent : li.firstChild.textContent).trim();
@@ -31,7 +33,7 @@
       name: name, lines: lines, len: Math.max.apply(null, lines.map(function (s) { return s.length; })),
       href: href, slug: a ? href.replace(/\/+$/, '').split(/[\/#]/).pop() : '',
       clip: d.clip || '', focus: (d.focus ? +d.focus : 50) / 100, whole: d.phone === 'whole', bg: d.bg || '#101010',
-      was: d.was || '', inside: d['in'] ? d['in'].split('|') : [], soon: li.hasAttribute('data-soon'), waiting: 'waiting' in d
+      was: d.was || '', inside: d['in'] ? d['in'].split('|') : [], soon: li.hasAttribute('data-soon'), waiting: 'waiting' in d, fresh: isNew(d['new'])
     };
   });
   var games = all.filter(function (g) { return !g.soon && g.slug; });      /* the ones you can open */
@@ -112,8 +114,8 @@
     b.style.setProperty('--d', d + 'px');
     if (kind === 'game') {
       b.style.setProperty('--f', Math.min(d * .175, d * 1.04 / (g.len * .6)).toFixed(1) + 'px');
-      b.setAttribute('aria-label', g.name + ': watch and play');
-      b.innerHTML = '<span class="pic">' + (g.clip ? '<img src="media/' + g.clip + '.webp" alt="" draggable="false" style="object-position:' + pos(g.focus, 9 / 16).toFixed(1) + '% 50%">' : '') + '</span><span class="name">' + nameHTML(g) + '</span>';
+      b.setAttribute('aria-label', g.name + (g.fresh ? ', new' : '') + ': watch and play');
+      b.innerHTML = '<span class="pic">' + (g.clip ? '<img src="media/' + g.clip + '.webp" alt="" draggable="false" style="object-position:' + pos(g.focus, 9 / 16).toFixed(1) + '% 50%">' : '') + '</span><span class="name">' + nameHTML(g) + '</span>' + (g.fresh ? '<span class="fresh">New</span>' : '');
     } else if (kind === 'soon') {
       b.style.setProperty('--f', Math.min(d * .22, d * .8 / (g.len * .6)).toFixed(1) + 'px');
       b.setAttribute('aria-label', g.name + ': coming soon'); b.setAttribute('aria-disabled', 'true');
