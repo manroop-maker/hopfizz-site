@@ -8,7 +8,7 @@
   var boot = doc.getElementById('boot'), top = /\/play\/[^\/]+\/(index\.html)?$/.test(location.pathname);
   if (boot && top && at > -1) { boot.style.cssText = 'background:#101010 url("/media/' + GAMES[at].clip + '.webp") ' + GAMES[at].focus + '% 50%/cover'; boot.innerHTML = '<span style="background:#101010;color:#fff;border-radius:99px;padding:10px 22px;font:800 20px ui-rounded,system-ui,sans-serif">Loading…</span>'; }
 
-  var dlg = null, from = null;
+  var dlg = null, from = null, opened = 0;
   function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function make() {
     var host = doc.createElement('div'), root = host.attachShadow({ mode: 'open' });
@@ -20,12 +20,15 @@
     doc.body.appendChild(host); dlg = root.querySelector('dialog');
     dlg.querySelector('.x').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('close', function () { if (from && from.focus) from.focus({ preventScroll: true }); else window.focus(); });
+    /* the tap that opened the list ends as a click on whatever is now under the finger: that one is nobody's choice */
+    dlg.addEventListener('click', function (e) { if (e.detail > 0 && Date.now() - opened < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
     /* the game underneath listens to the whole window: none of this is meant for it */
     ['keydown', 'keyup', 'wheel', 'pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup'].forEach(function (n) { dlg.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
   }
   function show() {
     if (!dlg) make();
     if (dlg.open) return;
+    opened = Date.now();
     from = doc.activeElement; dlg.showModal(); dlg.focus({ preventScroll: true }); dlg.scrollTop = 0;
   }
   /* the games' own button opens hopfizz.com in a new tab; here it opens the list instead */

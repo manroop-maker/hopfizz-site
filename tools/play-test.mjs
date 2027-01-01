@@ -27,8 +27,8 @@ const ready = (p) => p.waitForFunction(() => window.__hopfizz?.scene || document
 async function more(p) {
   if (await p.locator('#hf-turn').isVisible()) return p.press(p.locator('#hf-turn'));
   if (await p.locator('a#more').count()) return p.press(p.locator('a#more'));
-  const at = await p.evaluate(() => { const touch = navigator.maxTouchPoints > 0, seen = []; const f = (n) => { for (const k of n.children ?? []) { if (k.visible === false) continue; if (k.fire && /window|open/.test('open') && (k.text?.text ?? '').startsWith('More games')) seen.push(k); f(k); } }; f(window.__hopfizz.app.stage); const b = seen[0]; if (b) { const r = b.getBounds(); return [r.x + r.width / 2, r.y + r.height / 2, b.text.text]; } return touch ? 'round' : null; });
-  if (Array.isArray(at)) { ok(at[2] === 'More games', `no arrow: ${at[2]}`); return p.tapOn(at[0], at[1]); }
+  const at = await p.evaluate(() => { const touch = navigator.maxTouchPoints > 0, seen = []; const f = (n) => { for (const k of n.children ?? []) { if (k.visible === false) continue; if (k.fire && /window|open/.test('open') && (k.text?.text ?? '').replace('\n', ' ').startsWith('More games')) seen.push(k); f(k); } }; f(window.__hopfizz.app.stage); const b = seen[0]; if (b) { const r = b.getBounds(), c = window.__hopfizz.app.canvas.getBoundingClientRect(); return [c.x + r.x + r.width / 2, c.y + r.y + r.height / 2, b.text.text]; } return touch ? 'round' : null; });
+  if (Array.isArray(at)) { ok(at[2].replace('\n', ' ') === 'More games', `no arrow: ${at[2]}`); return p.tapOn(at[0], at[1]); }
   /* on a touch screen it's a round button without words: the one that opens our address */
   const spot = await p.evaluate(() => { const e = window.__hopfizz, r = []; for (const h of e.input.hits) { try { if (h.active?.() && h.getBounds && h.w === 52 && h.priority === 20) { const b = h.getBounds(); r.push([b.x + b.width / 2, b.y + b.height / 2, String(h.onTap ?? h.o?.onTap ?? h.opts?.onTap ?? '')]); } } catch { /* gone */ } } return r; });
   for (const [x, y] of spot.sort((a, b) => a[0] - b[0])) { await p.tapOn(x, y); await p.waitForTimeout(250); if (await open(p)) return; }
@@ -41,12 +41,12 @@ for (const size of Object.keys(SIZES)) for (const slug of slugs) if (!only || on
   try {
     await p.goto(`${p.at}/#${slug}`); const play = p.locator(`#g-${slug} a.play`); await play.waitFor(); await p.press(play); await p.waitForURL(`**/play/${slug}/`); await ready(p); await p.waitForTimeout(900);
     ok(!(await open(p)), `${name}: the list isn't there until asked for`); if (pics) await p.screenshot({ path: join(pics, `${slug}-${size}-game.png`) });
-    await more(p); await p.waitForTimeout(350); ok(await open(p), `${name}: More games opens the list`); if (pics) await p.screenshot({ path: join(pics, `${slug}-${size}-more.png`) });
+    await more(p); await p.waitForTimeout(500); ok(await open(p), `${name}: More games opens the list`); if (pics) await p.screenshot({ path: join(pics, `${slug}-${size}-more.png`) });
     if (await open(p)) {
       const r = await p.evaluate(() => { const d = [...document.querySelectorAll('body > div')].map((x) => x.shadowRoot?.querySelector('dialog')).find(Boolean), a = [...d.querySelectorAll('li a')]; return { n: a.length, wide: d.scrollWidth <= d.clientWidth, self: a.some((x) => x.pathname === location.pathname), cut: a.filter((x) => { const b = x.querySelector('b'); return b.scrollWidth > b.clientWidth + 1; }).map((x) => x.textContent) }; });
       ok(r.n === slugs.length - 1 && r.wide && !r.self && !r.cut.length, `${name}: ${JSON.stringify(r)}`);
       await p.press(p.locator('dialog .x')); ok(!(await open(p)), `${name}: X goes back to the game`);
-      await more(p); await p.waitForTimeout(300); const card = p.locator('dialog li a').first(), to = await card.getAttribute('href'); await p.press(card); await p.waitForURL(`**${to}`); await ready(p); ok(true, name);
+      await more(p); await p.waitForTimeout(500); const card = p.locator('dialog li a').first(), to = await card.getAttribute('href'); await p.press(card); await p.waitForURL(`**${to}`); await ready(p); ok(true, name);
       await p.goBack(); await p.waitForURL(`**/play/${slug}/`); await ready(p); ok(!(await open(p)), `${name}: Back comes back to the game`); await p.goBack(); await p.waitForURL(`**/#${slug}`); ok(await p.locator('.reel').isVisible(), `${name}: Back again is where they chose it`);
     }
   } catch (e) { ok(false, `${name}: ${String(e).split('\n')[0]}`); }
@@ -59,7 +59,7 @@ jobs.push(async () => { for (const [was, now] of [['flick-sports', 'flick-sports
 /* a game inside a pack: the list, the way back to the pack, and what's saved is still there next time */
 jobs.push(async () => {
   const p = await visit('phone'); await p.goto(`${p.at}/play/whose-deal-is-it/whist/`); await ready(p); await p.waitForTimeout(900); await p.evaluate(() => localStorage.setItem('hopfizz.whist.kept', '1'));
-  await more(p); await p.waitForTimeout(350); ok(await open(p), 'More games inside a pack'); ok(await p.locator('dialog li a[href="/play/whose-deal-is-it/"]').count() === 0, 'the pack itself is not on its own list');
+  await more(p); await p.waitForTimeout(500); ok(await open(p), 'More games inside a pack'); ok(p.url().endsWith('/whist/'), 'the tap that opens the list doesn’t pick from it too'); ok(await p.locator('dialog li a[href="/play/whose-deal-is-it/"]').count() === 0, 'the pack itself is not on its own list');
   await p.press(p.locator('dialog .x')); await p.press(p.locator('#pack-back')); await p.waitForURL('**/play/whose-deal-is-it/index.html'); ok(await p.evaluate(() => localStorage.getItem('hopfizz.whist.kept')) === '1', 'kept'); await p.context().close();
 });
 /* the packs that were opened up: an old link to a game goes to that game, and to the pack, to its kind of game on the front page. Back doesn't bounce */
