@@ -8,7 +8,7 @@ const docs = new URL('../docs/', import.meta.url).pathname, project = resolve(pr
 const { chromium } = createRequire(join(project, 'package.json'))('playwright');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp4': 'video/mp4', '.ico': 'image/x-icon' };
 const SIZES = { phone: [390, 844, 1], side: [844, 390, 1], small: [320, 568, 1], laptop: [1280, 800, 0] };
-const slugs = readdirSync(join(docs, 'play'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+const slugs = readdirSync(join(docs, 'play'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).filter((n) => !/location\.replace/.test(readFileSync(join(docs, 'play', n, 'index.html'), 'utf8')));
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] }); let bad = 0, good = 0;
 const ok = (is, what) => { if (is) good++; else { bad++; console.log('  NOT OK:', what); } };
 async function visit(size, host = 'hopfizz.com') {
@@ -55,14 +55,23 @@ for (const size of Object.keys(SIZES)) for (const slug of slugs) if (!only || on
 /* counted under names of our own, only on hopfizz.com, and the switch is on the pause screen */
 const round = (p) => p.evaluate(() => { const e = window.__hopfizz; e.app.ticker.stop(); e.scene.update = () => {}; e.setInRound(true); for (let i = 0; i < 360; i++) e.frame(1 / 60); });
 for (const [host, want] of [['hopfizz.com', ['site/fizz-karts/started']], ['192.168.0.49', []]]) jobs.push(async () => { const p = await visit('laptop', host); p.at = `https://${host}`; await p.goto(`${p.at}/play/fizz-karts/`); await ready(p); await round(p); await p.waitForTimeout(200); ok(JSON.stringify(p.sent) === JSON.stringify(want), `counting on ${host}: ${p.sent}`); await p.context().close(); });
-jobs.push(async () => { for (const [was, now] of [['flick-sports', 'sports-day-sort-of'], ['dont-be-the-bhabhi', 'whose-deal-is-it'], ['snakes-and-ladders-fizz', 'rainy-day-cupboard']]) { const p = await visit('laptop'); await p.goto(`${p.at}/#${was}`); ok(await p.locator(`#g-${now} a.play`).isVisible() && await p.locator('.reel').isVisible(), `the old address #${was}`); await p.context().close(); } });
+jobs.push(async () => { for (const [was, now] of [['flick-sports', 'flick-sports'], ['dont-be-the-bhabhi', 'whose-deal-is-it'], ['snakes-and-ladders-fizz', 'snakes-and-ladders-fizz']]) { const p = await visit('laptop'); await p.goto(`${p.at}/#${was}`); ok(await p.locator(`#g-${now} a.play`).isVisible() && await p.locator('.reel').isVisible(), `the old address #${was}`); await p.context().close(); } });
 /* a game inside a pack: the list, the way back to the pack, and what's saved is still there next time */
 jobs.push(async () => {
-  const p = await visit('phone'); await p.goto(`${p.at}/play/rainy-day-cupboard/four/`); await ready(p); await p.waitForTimeout(900); await p.evaluate(() => localStorage.setItem('hopfizz.four.kept', '1'));
-  await more(p); await p.waitForTimeout(350); ok(await open(p), 'More games inside a pack'); ok(await p.locator('dialog li a[href="/play/rainy-day-cupboard/"]').count() === 0, 'the pack itself is not on its own list');
-  await p.press(p.locator('dialog .x')); await p.press(p.locator('#pack-back')); await p.waitForURL('**/play/rainy-day-cupboard/index.html'); ok(await p.evaluate(() => localStorage.getItem('hopfizz.four.kept')) === '1', 'kept'); await p.context().close();
+  const p = await visit('phone'); await p.goto(`${p.at}/play/whose-deal-is-it/whist/`); await ready(p); await p.waitForTimeout(900); await p.evaluate(() => localStorage.setItem('hopfizz.whist.kept', '1'));
+  await more(p); await p.waitForTimeout(350); ok(await open(p), 'More games inside a pack'); ok(await p.locator('dialog li a[href="/play/whose-deal-is-it/"]').count() === 0, 'the pack itself is not on its own list');
+  await p.press(p.locator('dialog .x')); await p.press(p.locator('#pack-back')); await p.waitForURL('**/play/whose-deal-is-it/index.html'); ok(await p.evaluate(() => localStorage.getItem('hopfizz.whist.kept')) === '1', 'kept'); await p.context().close();
+});
+/* the packs that were opened up: an old link to a game goes to that game, and to the pack, to its kind of game on the front page. Back doesn't bounce */
+const old = readdirSync(join(docs, 'play'), { withFileTypes: true }).filter((d) => d.isDirectory() && !slugs.includes(d.name)).map((d) => d.name); ok(old.length === 3, `three old packs: ${old}`);
+for (const pack of old) jobs.push(async () => {
+  const p = await visit('phone'); await p.goto(`${p.at}/privacy/`); await p.goto(`${p.at}/play/${pack}/`).catch(() => {}); await p.waitForURL(/\/#(sport|table|silly)$/); await p.locator('.kind[aria-pressed=true]').waitFor(); const kind = new URL(p.url()).hash.slice(1);
+  const r = await p.evaluate(() => ({ lit: document.querySelectorAll('.ball:not(.off)').length, off: document.querySelectorAll('.ball.off').length, on: document.querySelector('.kind[aria-pressed=true] .word').textContent })); ok(r.lit > 5 && r.off > 2 && r.on.toLowerCase() === kind, `${pack}: ${JSON.stringify(r)}`);
+  await p.goBack(); ok(/\/privacy\/$/.test(p.url()), `${pack}: Back goes back`);
+  for (const d of readdirSync(join(docs, 'play', pack), { withFileTypes: true })) if (d.isDirectory()) { await p.goto(`${p.at}/play/${pack}/${d.name}/`).catch(() => {}); await p.waitForURL((u) => slugs.some((s) => u.pathname === `/play/${s}/`)); ok(await p.locator('script[src="game.js"]').count() === 1, `${pack}/${d.name}`); }
+  ok(!p.bad.length, `${pack}: ${p.bad}`); await p.context().close();
 });
 /* the picture you chose stays up while the game loads */
 jobs.push(async () => { const p = await visit('side'); await p.route('**/game.js', () => {}); await p.goto(`${p.at}/play/open-road/`, { waitUntil: 'commit' }); await p.waitForTimeout(700); ok(await p.evaluate(() => getComputedStyle(document.getElementById('boot')).backgroundImage.includes('/media/road.')), 'loading picture'); if (pics) await p.screenshot({ path: join(pics, 'loading.png') }); await p.context().close(); });
-let next = 0; await Promise.all(Array.from({ length: 6 }, async () => { while (next < jobs.length) await jobs[next++](); }));
+let next = 0; await Promise.all(Array.from({ length: +(process.env.AT_ONCE ?? 6) }, async () => { while (next < jobs.length) await jobs[next++](); }));
 await browser.close(); console.log(`${good} right, ${bad} wrong`); process.exit(bad ? 1 : 0);

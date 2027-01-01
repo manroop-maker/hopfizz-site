@@ -15,8 +15,8 @@
     /* the next ones along come first, so going from game to game shows you all of them */
     var next = GAMES.slice(at + 1).concat(GAMES.slice(0, Math.max(at, 0)));
     root.innerHTML = '<style>' + __CSS__ + '</style><dialog aria-labelledby="t" tabindex="-1" autofocus><div class="top"><h1 id="t">Play another</h1><button class="x" type="button" aria-label="Back to this game"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#101010" stroke-width="4" stroke-linecap="round"/></svg></button></div><ul>' +
-      next.map(function (g) { return '<li><a href="/play/' + g.slug + '/"><img src="/media/' + g.clip + '.webp" alt="" style="object-position:' + g.focus + '% 50%"><b>' + esc(g.name) + '</b></a></li>'; }).join('') +
-      '</ul><p><a class="all" href="/">All the games</a>' + (at > -1 ? '<a class="tip" href="' + GAMES[at].tip + '" target="_blank" rel="noopener">Leave us a tip</a>' : '') + '</p></dialog>';
+      next.map(function (g) { return '<li><a href="/play/' + g.slug + '/"><img src="/media/' + g.clip + '.webp" alt="" loading="lazy" style="object-position:' + g.focus + '% 50%"><b>' + esc(g.name) + '</b></a></li>'; }).join('') +
+      '</ul><p><a class="all" href="/">All the games</a>' + (at > -1 && GAMES[at].tip ? '<a class="tip" href="' + GAMES[at].tip + '" target="_blank" rel="noopener">Leave us a tip</a>' : '') + '</p></dialog>';
     doc.body.appendChild(host); dlg = root.querySelector('dialog');
     dlg.querySelector('.x').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('close', function () { if (from && from.focus) from.focus({ preventScroll: true }); else window.focus(); });
